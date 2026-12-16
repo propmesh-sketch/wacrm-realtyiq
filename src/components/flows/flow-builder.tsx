@@ -261,7 +261,7 @@ function KeywordsInput({
 // Trigger panel
 // ============================================================
 
-function TriggerPanel({
+export function TriggerPanel({
   state,
   setState,
   triggerIssues,

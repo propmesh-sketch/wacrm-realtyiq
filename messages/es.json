@@ -1611,7 +1611,26 @@
           "label": "Fin",
           "blurb": "Termina el flujo"
         }
-      }
+      },
+      "addNextStep": "Añadir siguiente paso",
+      "triggerCardTitle": "Cuándo empieza este flujo",
+      "triggerCardHelp": "Elige qué hace que empiece este flujo.",
+      "triggerCardKeyword": "El mensaje del cliente contiene:",
+      "triggerCardNoKeywords": "Haz clic para añadir palabras clave",
+      "cardEmptyMessage": "Haz clic para escribir el mensaje",
+      "cardEmptyQuestion": "Haz clic para escribir la pregunta",
+      "cardSavesAs": "Guarda la respuesta como",
+      "cardNoFile": "Aún no hay archivo",
+      "cardEnd": "La conversación termina aquí.",
+      "cardClickToSetUp": "Haz clic para configurar",
+      "cardHasIssues": "Requiere atención",
+      "branchYes": "Sí",
+      "branchNo": "No",
+      "canvasEmpty": "Todo flujo empieza por lo que lo inicia.",
+      "canvasStartHere": "Empezar aquí",
+      "tidyUp": "Ordenar",
+      "paletteHelp": "Arrastra un bloque al lienzo, o haz clic para añadirlo después del paso seleccionado.",
+      "done": "Listo"
     },
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",

@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import { NODE_META, type BuilderNode } from "../shared";
+import { NODE_META, summarizeNode, type BuilderNode } from "../shared";
 
 export function TextRow({
   label,
@@ -106,7 +106,15 @@ export function NodeKeySelect({
   className?: string;
 }) {
   const t = useTranslations("Flows.builder.form");
+  const tNodes = useTranslations("Flows.builder");
+  const tSummary = useTranslations("Flows.summary");
   const options = nodes.filter((n) => n.node_key !== excludeKey);
+  // People pick a step by what it says, not by its internal key.
+  const label = (n: BuilderNode) => {
+    const summary = summarizeNode(n, tSummary);
+    const type = n.node_type === "start" ? tNodes("triggerCardTitle") : tNodes(`nodes.${n.node_type}.label`);
+    return summary ? `${type}: ${summary.length > 24 ? `${summary.slice(0, 24)}…` : summary}` : type;
+  };
   return (
     <Select
       value={value ?? "__none__"}
@@ -121,11 +129,11 @@ export function NodeKeySelect({
           const Icon = NODE_META[n.node_type].icon;
           return (
             <SelectItem key={n.node_key} value={n.node_key}>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex max-w-[220px] items-center gap-1.5 truncate">
                 <Icon
                   className={cn("h-3 w-3", NODE_META[n.node_type].color)}
                 />
-                {n.node_key}
+                {label(n)}
               </span>
             </SelectItem>
           );

@@ -1611,7 +1611,26 @@
           "label": "Fim",
           "blurb": "Encerra o fluxo"
         }
-      }
+      },
+      "addNextStep": "Adicionar próximo passo",
+      "triggerCardTitle": "Quando este fluxo começa",
+      "triggerCardHelp": "Escolha o que faz este fluxo começar.",
+      "triggerCardKeyword": "A mensagem do cliente contém:",
+      "triggerCardNoKeywords": "Clique para adicionar palavras-chave",
+      "cardEmptyMessage": "Clique para escrever a mensagem",
+      "cardEmptyQuestion": "Clique para escrever a pergunta",
+      "cardSavesAs": "Salva a resposta como",
+      "cardNoFile": "Nenhum arquivo ainda",
+      "cardEnd": "A conversa termina aqui.",
+      "cardClickToSetUp": "Clique para configurar",
+      "cardHasIssues": "Precisa de atenção",
+      "branchYes": "Sim",
+      "branchNo": "Não",
+      "canvasEmpty": "Todo fluxo começa pelo que o inicia.",
+      "canvasStartHere": "Começar aqui",
+      "tidyUp": "Organizar",
+      "paletteHelp": "Arraste um bloco para a tela, ou clique para adicioná-lo após o passo selecionado.",
+      "done": "Concluído"
     },
     "validation": {
       "noIssues": "Nenhum problema. Pronto para ativar.",

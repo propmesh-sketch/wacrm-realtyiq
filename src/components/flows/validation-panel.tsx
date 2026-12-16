@@ -55,7 +55,8 @@ export function ValidationPanel() {
         )}
         {t("summary", { errorCount: errors.length, warningCount: warnings.length })}
       </div>
-      <div className="flex flex-col gap-1">
+      {/* Capped so a long list never squeezes the canvas; click one to jump to its step. */}
+      <div className="flex max-h-28 flex-col gap-1 overflow-y-auto">
         {issues.map((i, ix) => (
           <IssueLine key={ix} issue={i} onJump={requestFlash} t={t} />
         ))}
@@ -87,11 +88,6 @@ export function IssueLine({
     <>
       <CircleAlert className={cn("mt-0.5 h-3 w-3 shrink-0", iconTone)} />
       <span className="min-w-0 flex-1">
-        {issue.node_key && (
-          <code className="mr-1 rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
-            {issue.node_key}
-          </code>
-        )}
         {issue.message}
       </span>
     </>

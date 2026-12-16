@@ -1611,7 +1611,26 @@
           "label": "End",
           "blurb": "Ends the flow"
         }
-      }
+      },
+      "addNextStep": "Add next step",
+      "triggerCardTitle": "When this flow starts",
+      "triggerCardHelp": "Choose what makes this flow start.",
+      "triggerCardKeyword": "A customer's message contains:",
+      "triggerCardNoKeywords": "Click to add keywords",
+      "cardEmptyMessage": "Click to write the message",
+      "cardEmptyQuestion": "Click to write the question",
+      "cardSavesAs": "Saves the reply as",
+      "cardNoFile": "No file yet",
+      "cardEnd": "The conversation ends here.",
+      "cardClickToSetUp": "Click to set up",
+      "cardHasIssues": "Needs attention",
+      "branchYes": "Yes",
+      "branchNo": "No",
+      "canvasEmpty": "Every flow begins with what starts it.",
+      "canvasStartHere": "Start here",
+      "tidyUp": "Tidy up",
+      "paletteHelp": "Drag a block onto the canvas, or click it to add it after the selected step.",
+      "done": "Done"
     },
     "validation": {
       "noIssues": "No issues. Ready to activate.",
