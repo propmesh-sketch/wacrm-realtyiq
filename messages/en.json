@@ -1537,11 +1537,25 @@
         "uploadFailed": "Upload failed.",
         "fileTooLarge": "File is {size} MB — limit is 16 MB.",
         "defaultOptionTitle": "Option",
-        "optionN": "Option {n}"
+        "optionN": "Option {n}",
+        "webhookUrl": "Webhook URL (https)",
+        "webhookBody": "JSON body (optional)",
+        "webhookBodyHelp": "Leave empty to send the flow, contact and all saved answers. Insert a saved answer with",
+        "contactName": "Name",
+        "contactEmail": "Email",
+        "contactCompany": "Company",
+        "varValueHelp": "Insert a saved answer with",
+        "pipelineLabel": "Pipeline",
+        "pickPipeline": "Pick a pipeline",
+        "stageLabel": "Stage",
+        "pickStage": "Pick a stage",
+        "dealTitle": "Deal title",
+        "dealValue": "Deal value (optional)"
       },
       "categories": {
         "messaging": "Messaging",
         "logic": "Logic & data",
+        "actions": "Actions",
         "flow": "Flow control"
       },
       "nodes": {
@@ -1576,6 +1590,18 @@
         "set_tag": {
           "label": "Tag contact",
           "blurb": "Adds or removes a contact tag"
+        },
+        "update_contact": {
+          "label": "Update contact",
+          "blurb": "Saves an answer to a contact field"
+        },
+        "create_deal": {
+          "label": "Create deal",
+          "blurb": "Opens a deal in a pipeline stage"
+        },
+        "send_webhook": {
+          "label": "Send webhook",
+          "blurb": "Posts the run's data to another app"
         },
         "handoff": {
           "label": "Handoff to agent",
@@ -1624,7 +1650,8 @@
       "modeAdd": "Add",
       "modeRemove": "Remove",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (none picked)"
+      "tagNone": "{mode} tag (none picked)",
+      "customField": "custom field"
     },
     "header": {
       "backToFlows": "Back to Flows",
@@ -2741,7 +2768,16 @@
       "setTagNeedsTag": "Set-tag needs a tag to apply.",
       "setTagNeedsNext": "Set-tag must point to a next node.",
       "setTagMissingNext": "Set-tag points to non-existent node \"{key}\".",
-      "unknownNodeType": "Unknown node type \"{type}\"."
+      "unknownNodeType": "Unknown node type \"{type}\".",
+      "updateContactNeedsField": "Update contact needs a field to write.",
+      "updateContactNeedsValue": "Update contact needs a value.",
+      "createDealNeedsPipeline": "Create deal needs a pipeline.",
+      "createDealNeedsStage": "Create deal needs a stage.",
+      "createDealNeedsTitle": "Create deal needs a title.",
+      "webhookNeedsUrl": "Send webhook needs a URL.",
+      "webhookNeedsHttps": "The webhook URL must start with https://.",
+      "stepNeedsNext": "This step must point to a next node.",
+      "stepMissingNext": "This step points to non-existent node \"{key}\"."
     },
     "automations": {
       "needsStep": "active automations need at least one step",

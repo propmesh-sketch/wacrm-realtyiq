@@ -1537,11 +1537,25 @@
         "uploadFailed": "Falha ao enviar o arquivo.",
         "fileTooLarge": "O arquivo tem {size} MB — o limite é 16 MB.",
         "defaultOptionTitle": "Opção",
-        "optionN": "Opção {n}"
+        "optionN": "Opção {n}",
+        "webhookUrl": "URL do webhook (https)",
+        "webhookBody": "Corpo JSON (opcional)",
+        "webhookBodyHelp": "Deixe vazio para enviar o fluxo, o contato e todas as respostas salvas. Insira uma resposta salva com",
+        "contactName": "Nome",
+        "contactEmail": "E-mail",
+        "contactCompany": "Empresa",
+        "varValueHelp": "Insira uma resposta salva com",
+        "pipelineLabel": "Pipeline",
+        "pickPipeline": "Escolha um pipeline",
+        "stageLabel": "Etapa",
+        "pickStage": "Escolha uma etapa",
+        "dealTitle": "Título do negócio",
+        "dealValue": "Valor do negócio (opcional)"
       },
       "categories": {
         "messaging": "Mensagens",
         "logic": "Lógica e dados",
+        "actions": "Ações",
         "flow": "Controle de fluxo"
       },
       "nodes": {
@@ -1576,6 +1590,18 @@
         "set_tag": {
           "label": "Marcar contato",
           "blurb": "Adiciona ou remove uma tag do contato"
+        },
+        "update_contact": {
+          "label": "Atualizar contato",
+          "blurb": "Salva uma resposta num campo do contato"
+        },
+        "create_deal": {
+          "label": "Criar negócio",
+          "blurb": "Abre um negócio numa etapa do pipeline"
+        },
+        "send_webhook": {
+          "label": "Enviar webhook",
+          "blurb": "Envia os dados da execução para outro app"
         },
         "handoff": {
           "label": "Transferir para agente",
@@ -1624,7 +1650,8 @@
       "modeAdd": "Adicionar",
       "modeRemove": "Remover",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (nenhuma escolhida)"
+      "tagNone": "{mode} tag (nenhuma escolhida)",
+      "customField": "campo personalizado"
     },
     "header": {
       "backToFlows": "Voltar aos fluxos",
@@ -2741,7 +2768,16 @@
       "setTagNeedsTag": "O nó Marcar contato precisa de uma tag para aplicar.",
       "setTagNeedsNext": "O nó Marcar contato precisa apontar para um próximo nó.",
       "setTagMissingNext": "O nó Marcar contato aponta para um nó inexistente: \"{key}\".",
-      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\"."
+      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\".",
+      "updateContactNeedsField": "Atualizar contato precisa de um campo.",
+      "updateContactNeedsValue": "Atualizar contato precisa de um valor.",
+      "createDealNeedsPipeline": "Criar negócio precisa de um pipeline.",
+      "createDealNeedsStage": "Criar negócio precisa de uma etapa.",
+      "createDealNeedsTitle": "Criar negócio precisa de um título.",
+      "webhookNeedsUrl": "Enviar webhook precisa de uma URL.",
+      "webhookNeedsHttps": "A URL do webhook deve começar com https://.",
+      "stepNeedsNext": "Esta etapa deve apontar para um próximo nó.",
+      "stepMissingNext": "Esta etapa aponta para um nó inexistente: \"{key}\"."
     },
     "automations": {
       "needsStep": "automações ativas precisam de pelo menos uma etapa",

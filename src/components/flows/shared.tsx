@@ -17,6 +17,7 @@
  */
 
 import {
+  Briefcase,
   Flag,
   GitFork,
   Inbox,
@@ -26,7 +27,9 @@ import {
   Paperclip,
   PlayCircle,
   Tag,
+  UserPen,
   UserPlus,
+  Webhook,
   Workflow,
 } from 'lucide-react';
 
@@ -49,6 +52,9 @@ export type NodeType =
   | 'collect_input'
   | 'condition'
   | 'set_tag'
+  | 'update_contact'
+  | 'create_deal'
+  | 'send_webhook'
   | 'handoff'
   | 'end';
 
@@ -79,10 +85,10 @@ export interface BuilderNode {
 // the canvas, so `start` is just the entry point under Flow control.
 // ------------------------------------------------------------
 
-export type NodeCategory = 'messaging' | 'logic' | 'flow';
+export type NodeCategory = 'messaging' | 'logic' | 'actions' | 'flow';
 
 /** The order categories render in the add-step menu. */
-export const NODE_CATEGORIES: NodeCategory[] = ['messaging', 'logic', 'flow'];
+export const NODE_CATEGORIES: NodeCategory[] = ['messaging', 'logic', 'actions', 'flow'];
 
 export const NODE_META: Record<
   NodeType,
@@ -145,6 +151,24 @@ export const NODE_META: Record<
     color: 'text-pink-400',
     category: 'logic',
   },
+  update_contact: {
+    slugSeed: 'Update contact',
+    icon: UserPen,
+    color: 'text-lime-400',
+    category: 'actions',
+  },
+  create_deal: {
+    slugSeed: 'Create deal',
+    icon: Briefcase,
+    color: 'text-yellow-400',
+    category: 'actions',
+  },
+  send_webhook: {
+    slugSeed: 'Send webhook',
+    icon: Webhook,
+    color: 'text-orange-400',
+    category: 'actions',
+  },
   handoff: {
     slugSeed: 'Handoff to agent',
     icon: UserPlus,
@@ -195,6 +219,9 @@ const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
   collect_input: { l: 0.65, c: 0.1, h: 185 }, // teal — capture
   condition: { l: 0.72, c: 0.15, h: 65 }, // amber — a fork in the road
   set_tag: { l: 0.65, c: 0.15, h: 350 }, // pink
+  update_contact: { l: 0.68, c: 0.14, h: 130 }, // lime — writes data
+  create_deal: { l: 0.72, c: 0.14, h: 95 }, // gold — money
+  send_webhook: { l: 0.66, c: 0.15, h: 45 }, // orange — leaves the app
   handoff: { l: 0.65, c: 0.17, h: 16 }, // rose — hands off
   end: { l: 0.55, c: 0.01, h: 260 }, // neutral grey — terminal
 };
@@ -409,6 +436,21 @@ export function summarizeNode(
       return tagId
         ? t ? t('tagPicked', { mode, tag: tagId.slice(0, 8) }) : `${mode} tag ${tagId.slice(0, 8)}…`
         : t ? t('tagNone', { mode }) : `${mode} tag (none picked)`;
+    }
+    case 'update_contact': {
+      const field = typeof cfg.field === 'string' ? cfg.field : '';
+      const value = typeof cfg.value === 'string' ? cfg.value : '';
+      if (!field) return null;
+      const label = field.startsWith('custom:') ? (t ? t('customField') : 'custom field') : field;
+      return value ? `${label} = ${truncate(value, 30)}` : label;
+    }
+    case 'create_deal': {
+      const title = typeof cfg.title === 'string' ? cfg.title : '';
+      return title ? truncate(title) : null;
+    }
+    case 'send_webhook': {
+      const url = typeof cfg.url === 'string' ? cfg.url : '';
+      return url ? truncate(url.replace(/^https?:\/\//, ''), 40) : null;
     }
     case 'handoff': {
       const note = typeof cfg.note === 'string' ? cfg.note : '';

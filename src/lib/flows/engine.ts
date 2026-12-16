@@ -42,6 +42,7 @@ import {
 import { decideFallback, resolveFallbackPolicy } from "./fallback";
 import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
+import { insertDeal, postWebhook, writeContactField } from "@/lib/automations/crm-actions";
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
 import {
   type CollectInputNodeConfig,
@@ -57,6 +58,9 @@ import {
   type SendMediaNodeConfig,
   type SendMessageNodeConfig,
   type SetTagNodeConfig,
+  type UpdateContactNodeConfig,
+  type CreateDealNodeConfig,
+  type SendWebhookNodeConfig,
   type StartNodeConfig,
   type KeywordTriggerConfig,
   AUTO_ADVANCING_NODE_TYPES,
@@ -600,6 +604,57 @@ function interpolateOptionalVars(
     : interpolateVars(template, vars);
 }
 
+/**
+ * Execute an update_contact / create_deal / send_webhook node via the
+ * same CRM helpers the automations engine uses. Returns a short result
+ * string for the run log; throws on failure.
+ */
+async function runCrmActionNode(
+  db: AdminClient,
+  run: FlowRunRow,
+  node: FlowNodeRow,
+): Promise<string> {
+  if (node.node_type === "update_contact") {
+    const cfg = node.config as unknown as UpdateContactNodeConfig;
+    if (!run.contact_id) throw new Error("run has no contact");
+    return writeContactField(db, {
+      accountId: run.account_id,
+      contactId: run.contact_id,
+      field: cfg.field,
+      value: interpolateVars(cfg.value, run.vars),
+    });
+  }
+  if (node.node_type === "create_deal") {
+    const cfg = node.config as unknown as CreateDealNodeConfig;
+    await insertDeal(db, {
+      accountId: run.account_id,
+      userId: run.user_id,
+      pipelineId: cfg.pipeline_id,
+      stageId: cfg.stage_id,
+      contactId: run.contact_id,
+      title: interpolateVars(cfg.title, run.vars),
+      value: cfg.value,
+    });
+    return "deal created";
+  }
+  const cfg = node.config as unknown as SendWebhookNodeConfig;
+  // Values are JSON-escaped so a reply containing quotes can't break
+  // the author's JSON template ("{{vars.name}}" stays one string).
+  const body = cfg.body_template
+    ? cfg.body_template.replace(/\{\{vars\.([a-zA-Z0-9_]+)\}\}/g, (_, key) => {
+        const v = run.vars[key];
+        return v === undefined || v === null ? "" : JSON.stringify(String(v)).slice(1, -1);
+      })
+    : JSON.stringify({
+        flow_id: run.flow_id,
+        contact_id: run.contact_id,
+        conversation_id: run.conversation_id,
+        vars: run.vars,
+      });
+  const status = await postWebhook(cfg.url, body);
+  return `webhook ${status}`;
+}
+
 async function endRun(
   db: AdminClient,
   runId: string,
@@ -808,6 +863,27 @@ async function advanceFromNodeKey(
         // strand the customer mid-flow.
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "set_tag_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+      }
+      currentKey = cfg.next_node_key;
+      continue;
+    }
+    if (
+      node.node_type === "update_contact" ||
+      node.node_type === "create_deal" ||
+      node.node_type === "send_webhook"
+    ) {
+      // CRM side-effects. Non-fatal like set_tag: log + advance, so a
+      // bad field / pipeline / unreachable URL never strands the
+      // customer mid-conversation.
+      const cfg = node.config as unknown as { next_node_key: string };
+      try {
+        const result = await runCrmActionNode(db, run, node);
+        await logEvent(db, run.id, "node_entered", node.node_key, { result });
+      } catch (err) {
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: `${node.node_type}_failed`,
           detail: err instanceof Error ? err.message : String(err),
         });
       }

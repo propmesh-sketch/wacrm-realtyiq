@@ -668,3 +668,40 @@ describe("auto-advancing chain length", () => {
     ]);
   });
 });
+
+describe("validateFlowForActivation — CRM action nodes", () => {
+  const withAction = (node_type: string, config: Record<string, unknown>) => [
+    { node_key: "start", node_type: "start", config: { next_node_key: "act" } },
+    { node_key: "act", node_type, config },
+    { node_key: "ho", node_type: "handoff", config: {} },
+  ];
+
+  it("accepts complete update_contact / create_deal / send_webhook nodes", () => {
+    for (const [type, cfg] of [
+      ["update_contact", { field: "custom:abc", value: "{{vars.budget}}", next_node_key: "ho" }],
+      ["create_deal", { pipeline_id: "p", stage_id: "s", title: "Lead", next_node_key: "ho" }],
+      ["send_webhook", { url: "https://example.com/hook", next_node_key: "ho" }],
+    ] as const) {
+      expect(validateFlowForActivation(validFlow, withAction(type, cfg))).toEqual([]);
+    }
+  });
+
+  it("flags missing fields and next node", () => {
+    const fields = (type: string) =>
+      validateFlowForActivation(validFlow, withAction(type, {}))
+        .filter((i) => i.node_key === "act")
+        .map((i) => i.field)
+        .sort();
+    expect(fields("update_contact")).toEqual(["field", "next_node_key", "value"]);
+    expect(fields("create_deal")).toEqual(["next_node_key", "pipeline_id", "stage_id", "title"]);
+    expect(fields("send_webhook")).toEqual(["next_node_key", "url"]);
+  });
+
+  it("rejects a non-https webhook URL and a dangling next node", () => {
+    const issues = validateFlowForActivation(
+      validFlow,
+      withAction("send_webhook", { url: "http://example.com", next_node_key: "nope" }),
+    ).filter((i) => i.node_key === "act");
+    expect(issues.map((i) => i.field).sort()).toEqual(["next_node_key", "url"]);
+  });
+});

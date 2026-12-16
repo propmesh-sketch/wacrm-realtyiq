@@ -95,6 +95,15 @@ vi.mock("./meta-send", () => ({
   })),
 }));
 
+const crm = vi.hoisted(() => ({
+  writeContactField: vi.fn(async () => "name updated"),
+  insertDeal: vi.fn(async () => {
+    throw new Error("stage not in account");
+  }),
+  postWebhook: vi.fn(async () => 200),
+}));
+vi.mock("@/lib/automations/crm-actions", () => crm);
+
 import { dispatchInboundToFlows, entryTriggerTexts } from "./engine";
 import type { ParsedInbound } from "./types";
 
@@ -315,5 +324,30 @@ describe("dispatchInboundToFlows — entry triggers (#490)", () => {
     expect(result.consumed).toBe(true);
     expect(result.flow_run_id).toBe("run-1");
     expect(startedRuns()).toHaveLength(1);
+  });
+});
+
+describe("dispatchInboundToFlows — CRM action nodes", () => {
+  it("runs update_contact / create_deal / send_webhook and keeps going after one fails", async () => {
+    h.state.flows = [KEYWORD_FLOW];
+    h.state.nodes = [
+      { id: "n1", flow_id: "flow-1", node_key: "start", node_type: "start", config: { next_node_key: "save" } },
+      { id: "n2", flow_id: "flow-1", node_key: "save", node_type: "update_contact", config: { field: "name", value: "Asha", next_node_key: "deal" } },
+      { id: "n3", flow_id: "flow-1", node_key: "deal", node_type: "create_deal", config: { pipeline_id: "p", stage_id: "s", title: "Lead", next_node_key: "hook" } },
+      { id: "n4", flow_id: "flow-1", node_key: "hook", node_type: "send_webhook", config: { url: "https://example.com/h", body_template: "", next_node_key: "greet" } },
+      { id: "n5", flow_id: "flow-1", node_key: "greet", node_type: "send_message", config: { text: "Thanks!", next_node_key: "done" } },
+      { id: "n6", flow_id: "flow-1", node_key: "done", node_type: "end", config: {} },
+    ];
+
+    await dispatch({ kind: "text", text: "order status", meta_message_id: "m1" });
+
+    expect(crm.writeContactField).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ accountId: "acct-1", contactId: "ct-1", field: "name", value: "Asha" }),
+    );
+    expect(crm.insertDeal).toHaveBeenCalledOnce();
+    // The failed deal is logged, not fatal: the webhook and the reply still go out.
+    expect(crm.postWebhook).toHaveBeenCalledWith("https://example.com/h", expect.stringContaining('"contact_id":"ct-1"'));
+    expect(engineSendText).toHaveBeenCalledOnce();
   });
 });

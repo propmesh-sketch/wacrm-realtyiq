@@ -204,6 +204,12 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
       };
     case "set_tag":
       return { mode: "add", tag_id: "", next_node_key: "" };
+    case "update_contact":
+      return { field: "", value: "", next_node_key: "" };
+    case "create_deal":
+      return { pipeline_id: "", stage_id: "", title: "", next_node_key: "" };
+    case "send_webhook":
+      return { url: "", body_template: "", next_node_key: "" };
     case "handoff":
       return { note: "" };
     case "end":
