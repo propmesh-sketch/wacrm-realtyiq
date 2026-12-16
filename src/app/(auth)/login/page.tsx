@@ -92,7 +92,7 @@ function LoginPageInner() {
             {inviteToken ? (
               <UsersRound className="h-6 w-6 text-primary" />
             ) : (
-              <Image src="/realtyiq-logo.svg" alt="RealtyIQ" width={40} height={40} unoptimized className="h-10 w-10" />
+              <Image src="/realtyiq-logo.png" alt="RealtyIQ" width={40} height={40} unoptimized className="h-10 w-10 rounded-xl" />
             )}
           </div>
           <CardTitle className="text-xl text-foreground">
