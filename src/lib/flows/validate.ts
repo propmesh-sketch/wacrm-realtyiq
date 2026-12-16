@@ -823,6 +823,63 @@ function validateNode(
       break;
     }
 
+    case "update_contact":
+    case "create_deal":
+    case "send_webhook": {
+      const cfg = node.config as Record<string, unknown>;
+      const need = (field: string, key: string) => {
+        const v = cfg[field];
+        if (typeof v !== "string" || !v.trim()) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field,
+            message: t(key),
+          });
+        }
+      };
+      if (node.node_type === "update_contact") {
+        need("field", "updateContactNeedsField");
+        need("value", "updateContactNeedsValue");
+      } else if (node.node_type === "create_deal") {
+        need("pipeline_id", "createDealNeedsPipeline");
+        need("stage_id", "createDealNeedsStage");
+        need("title", "createDealNeedsTitle");
+      } else {
+        need("url", "webhookNeedsUrl");
+        const url = typeof cfg.url === "string" ? cfg.url.trim() : "";
+        if (url && !/^https:\/\/[^\s]+$/i.test(url)) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: "url",
+            message: t("webhookNeedsHttps"),
+          });
+        }
+      }
+      const next = cfg.next_node_key;
+      if (typeof next !== "string" || !next) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("stepNeedsNext"),
+        });
+      } else if (!knownKeys.has(next)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("stepMissingNext", { key: next }),
+        });
+      }
+      break;
+    }
+
     case "handoff":
     case "end":
       // Terminal nodes have no outgoing edges; nothing to validate
@@ -873,7 +930,10 @@ function outgoingEdges(node: NodeInput): string[] {
     case "send_message":
     case "send_media":
     case "collect_input":
-    case "set_tag": {
+    case "set_tag":
+    case "update_contact":
+    case "create_deal":
+    case "send_webhook": {
       const cfg = node.config as { next_node_key?: string };
       return cfg.next_node_key ? [cfg.next_node_key] : [];
     }

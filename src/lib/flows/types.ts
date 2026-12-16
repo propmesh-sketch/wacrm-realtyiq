@@ -173,6 +173,31 @@ export interface SetTagNodeConfig {
   next_node_key: string;
 }
 
+export interface UpdateContactNodeConfig {
+  /** Built-in column (name / email / company) or `custom:<custom_field_id>`. */
+  field: string;
+  /** Supports {{vars.*}} interpolation, e.g. "{{vars.budget}}". */
+  value: string;
+  next_node_key: string;
+}
+
+export interface CreateDealNodeConfig {
+  pipeline_id: string;
+  stage_id: string;
+  /** Supports {{vars.*}} interpolation. */
+  title: string;
+  value?: number;
+  next_node_key: string;
+}
+
+export interface SendWebhookNodeConfig {
+  url: string;
+  /** Optional JSON body with {{vars.*}} interpolation. Empty → a default
+   *  body with flow_id, contact_id, conversation_id and vars. */
+  body_template?: string;
+  next_node_key: string;
+}
+
 // Terminal nodes carry no config — they just stop the run.
 export type EndNodeConfig = Record<string, never>;
 
@@ -193,6 +218,9 @@ export type FlowNodeConfig =
   | { node_type: "collect_input"; config: CollectInputNodeConfig }
   | { node_type: "condition"; config: ConditionNodeConfig }
   | { node_type: "set_tag"; config: SetTagNodeConfig }
+  | { node_type: "update_contact"; config: UpdateContactNodeConfig }
+  | { node_type: "create_deal"; config: CreateDealNodeConfig }
+  | { node_type: "send_webhook"; config: SendWebhookNodeConfig }
   | { node_type: "handoff"; config: HandoffNodeConfig }
   | { node_type: "end"; config: EndNodeConfig };
 
@@ -380,6 +408,9 @@ export const AUTO_ADVANCING_NODE_TYPES: ReadonlySet<string> = new Set([
   "send_media",
   "condition",
   "set_tag",
+  "update_contact",
+  "create_deal",
+  "send_webhook",
 ]);
 
 export const MAX_NODES_PER_ADVANCE = 25;

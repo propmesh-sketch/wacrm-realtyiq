@@ -1537,11 +1537,25 @@
         "uploadFailed": "Error al subir.",
         "fileTooLarge": "El archivo pesa {size} MB; el límite es 16 MB.",
         "defaultOptionTitle": "Opción",
-        "optionN": "Opción {n}"
+        "optionN": "Opción {n}",
+        "webhookUrl": "URL del webhook (https)",
+        "webhookBody": "Cuerpo JSON (opcional)",
+        "webhookBodyHelp": "Déjalo vacío para enviar el flujo, el contacto y todas las respuestas guardadas. Inserta una respuesta guardada con",
+        "contactName": "Nombre",
+        "contactEmail": "Correo",
+        "contactCompany": "Empresa",
+        "varValueHelp": "Inserta una respuesta guardada con",
+        "pipelineLabel": "Pipeline",
+        "pickPipeline": "Elige un pipeline",
+        "stageLabel": "Etapa",
+        "pickStage": "Elige una etapa",
+        "dealTitle": "Título de la oportunidad",
+        "dealValue": "Valor de la oportunidad (opcional)"
       },
       "categories": {
         "messaging": "Mensajería",
         "logic": "Lógica y datos",
+        "actions": "Acciones",
         "flow": "Control de flujo"
       },
       "nodes": {
@@ -1577,6 +1591,18 @@
           "label": "Etiquetar contacto",
           "blurb": "Agrega o quita una etiqueta del contacto"
         },
+        "update_contact": {
+          "label": "Actualizar contacto",
+          "blurb": "Guarda una respuesta en un campo del contacto"
+        },
+        "create_deal": {
+          "label": "Crear oportunidad",
+          "blurb": "Abre una oportunidad en una etapa del pipeline"
+        },
+        "send_webhook": {
+          "label": "Enviar webhook",
+          "blurb": "Envía los datos de la ejecución a otra app"
+        },
         "handoff": {
           "label": "Transferir a agente",
           "blurb": "Pasa la conversación a una persona"
@@ -1585,7 +1611,26 @@
           "label": "Fin",
           "blurb": "Termina el flujo"
         }
-      }
+      },
+      "addNextStep": "Añadir siguiente paso",
+      "triggerCardTitle": "Cuándo empieza este flujo",
+      "triggerCardHelp": "Elige qué hace que empiece este flujo.",
+      "triggerCardKeyword": "El mensaje del cliente contiene:",
+      "triggerCardNoKeywords": "Haz clic para añadir palabras clave",
+      "cardEmptyMessage": "Haz clic para escribir el mensaje",
+      "cardEmptyQuestion": "Haz clic para escribir la pregunta",
+      "cardSavesAs": "Guarda la respuesta como",
+      "cardNoFile": "Aún no hay archivo",
+      "cardEnd": "La conversación termina aquí.",
+      "cardClickToSetUp": "Haz clic para configurar",
+      "cardHasIssues": "Requiere atención",
+      "branchYes": "Sí",
+      "branchNo": "No",
+      "canvasEmpty": "Todo flujo empieza por lo que lo inicia.",
+      "canvasStartHere": "Empezar aquí",
+      "tidyUp": "Ordenar",
+      "paletteHelp": "Arrastra un bloque al lienzo, o haz clic para añadirlo después del paso seleccionado.",
+      "done": "Listo"
     },
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",
@@ -1624,7 +1669,8 @@
       "modeAdd": "Agregar",
       "modeRemove": "Quitar",
       "tagPicked": "{mode} etiqueta {tag}…",
-      "tagNone": "{mode} etiqueta (ninguna elegida)"
+      "tagNone": "{mode} etiqueta (ninguna elegida)",
+      "customField": "campo personalizado"
     },
     "header": {
       "backToFlows": "Volver a flujos",
@@ -2741,7 +2787,16 @@
       "setTagNeedsTag": "El nodo Etiquetar contacto necesita una etiqueta para aplicar.",
       "setTagNeedsNext": "El nodo Etiquetar contacto debe apuntar a un nodo siguiente.",
       "setTagMissingNext": "El nodo Etiquetar contacto apunta a un nodo inexistente: \"{key}\".",
-      "unknownNodeType": "Tipo de nodo desconocido: \"{type}\"."
+      "unknownNodeType": "Tipo de nodo desconocido: \"{type}\".",
+      "updateContactNeedsField": "Actualizar contacto necesita un campo.",
+      "updateContactNeedsValue": "Actualizar contacto necesita un valor.",
+      "createDealNeedsPipeline": "Crear oportunidad necesita un pipeline.",
+      "createDealNeedsStage": "Crear oportunidad necesita una etapa.",
+      "createDealNeedsTitle": "Crear oportunidad necesita un título.",
+      "webhookNeedsUrl": "Enviar webhook necesita una URL.",
+      "webhookNeedsHttps": "La URL del webhook debe empezar por https://.",
+      "stepNeedsNext": "Este paso debe apuntar a un nodo siguiente.",
+      "stepMissingNext": "Este paso apunta a un nodo inexistente: \"{key}\"."
     },
     "automations": {
       "needsStep": "las automatizaciones activas necesitan al menos un paso",

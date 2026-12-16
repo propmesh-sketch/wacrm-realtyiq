@@ -46,6 +46,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 import { uploadAccountMedia, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
 import { slugify, type BuilderNode } from "../shared";
 import { NextNodeRow, NodeKeySelect, TextRow } from "./fields";
@@ -194,6 +195,57 @@ export function NodeConfigForm({
           onUpdateConfig={onUpdateConfig}
           t={t}
         />
+      );
+
+    case "update_contact":
+      return (
+        <UpdateContactForm
+          cfg={cfg as UpdateContactCfg}
+          allNodes={allNodes}
+          currentKey={node.node_key}
+          onUpdateConfig={onUpdateConfig}
+          t={t}
+        />
+      );
+
+    case "create_deal":
+      return (
+        <CreateDealForm
+          cfg={cfg as CreateDealCfg}
+          allNodes={allNodes}
+          currentKey={node.node_key}
+          onUpdateConfig={onUpdateConfig}
+          t={t}
+        />
+      );
+
+    case "send_webhook":
+      return (
+        <>
+          <TextRow
+            label={t("webhookUrl")}
+            value={(cfg as { url?: string }).url ?? ""}
+            onChange={(v) => onUpdateConfig({ url: v.trim() })}
+          />
+          <div>
+            <TextRow
+              label={t("webhookBody")}
+              value={(cfg as { body_template?: string }).body_template ?? ""}
+              onChange={(v) => onUpdateConfig({ body_template: v })}
+              rows={4}
+            />
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              {t("webhookBodyHelp")} <code className="rounded bg-muted px-1">{"{{vars.budget}}"}</code>
+            </p>
+          </div>
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("thenAdvanceTo")}
+          />
+        </>
       );
 
     case "handoff":
@@ -751,6 +803,203 @@ function ConditionForm({
           label={t("ifFalseAdvance")}
         />
       </div>
+    </>
+  );
+}
+
+// ============================================================
+// update_contact / create_deal
+// ============================================================
+
+interface UpdateContactCfg {
+  field?: string;
+  value?: string;
+  next_node_key?: string;
+}
+
+interface CreateDealCfg {
+  pipeline_id?: string;
+  stage_id?: string;
+  title?: string;
+  value?: number;
+  next_node_key?: string;
+}
+
+interface CrmResources {
+  customFields: Array<{ id: string; field_name: string }>;
+  pipelines: Array<{ id: string; name: string }>;
+  stages: Array<{ id: string; name: string; pipeline_id: string }>;
+}
+
+/** Custom fields, pipelines and stages for the action forms. RLS scopes
+ *  every read to the caller's account. */
+function useCrmResources(): CrmResources {
+  const [res, setRes] = useState<CrmResources>({ customFields: [], pipelines: [], stages: [] });
+  useEffect(() => {
+    let cancelled = false;
+    const supabase = createClient();
+    void Promise.all([
+      supabase.from("custom_fields").select("id, field_name").order("field_name"),
+      supabase.from("pipelines").select("id, name").order("name"),
+      supabase.from("pipeline_stages").select("id, name, pipeline_id, position").order("position"),
+    ]).then(([f, p, st]) => {
+      if (cancelled) return;
+      setRes({
+        customFields: (f.data as CrmResources["customFields"] | null) ?? [],
+        pipelines: (p.data as CrmResources["pipelines"] | null) ?? [],
+        stages: (st.data as CrmResources["stages"] | null) ?? [],
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return res;
+}
+
+function UpdateContactForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: UpdateContactCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const { customFields } = useCrmResources();
+  return (
+    <>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">{t("fieldLabel")}</label>
+        <Select value={cfg.field ?? ""} onValueChange={(v) => onUpdateConfig({ field: v })}>
+          <SelectTrigger className="bg-muted">
+            <SelectValue placeholder={t("pickField")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">{t("contactName")}</SelectItem>
+            <SelectItem value="email">{t("contactEmail")}</SelectItem>
+            <SelectItem value="company">{t("contactCompany")}</SelectItem>
+            {customFields.map((f) => (
+              <SelectItem key={f.id} value={`custom:${f.id}`}>
+                {f.field_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <TextRow
+          label={t("valueLabel")}
+          value={cfg.value ?? ""}
+          onChange={(v) => onUpdateConfig({ value: v })}
+        />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          {t("varValueHelp")} <code className="rounded bg-muted px-1">{"{{vars.budget}}"}</code>
+        </p>
+      </div>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("thenAdvanceTo")}
+      />
+    </>
+  );
+}
+
+function CreateDealForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: CreateDealCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const { pipelines, stages } = useCrmResources();
+  const stageOptions = stages.filter((s) => s.pipeline_id === cfg.pipeline_id);
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">{t("pipelineLabel")}</label>
+          <Select
+            value={cfg.pipeline_id ?? ""}
+            onValueChange={(v) =>
+              // A new pipeline invalidates the stage; preselect its first one.
+              onUpdateConfig({
+                pipeline_id: v,
+                stage_id: stages.find((s) => s.pipeline_id === v)?.id ?? "",
+              })
+            }
+          >
+            <SelectTrigger className="bg-muted">
+              <SelectValue placeholder={t("pickPipeline")} />
+            </SelectTrigger>
+            <SelectContent>
+              {pipelines.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">{t("stageLabel")}</label>
+          <Select value={cfg.stage_id ?? ""} onValueChange={(v) => onUpdateConfig({ stage_id: v })}>
+            <SelectTrigger className="bg-muted">
+              <SelectValue placeholder={t("pickStage")} />
+            </SelectTrigger>
+            <SelectContent>
+              {stageOptions.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div>
+        <TextRow
+          label={t("dealTitle")}
+          value={cfg.title ?? ""}
+          onChange={(v) => onUpdateConfig({ title: v })}
+        />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          {t("varValueHelp")} <code className="rounded bg-muted px-1">{"{{vars.budget}}"}</code>
+        </p>
+      </div>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">{t("dealValue")}</label>
+        <Input
+          type="number"
+          min={0}
+          inputMode="decimal"
+          value={cfg.value ?? ""}
+          onChange={(e) =>
+            onUpdateConfig({ value: e.target.value === "" ? undefined : Number(e.target.value) })
+          }
+          className="bg-muted"
+        />
+      </div>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("thenAdvanceTo")}
+      />
     </>
   );
 }

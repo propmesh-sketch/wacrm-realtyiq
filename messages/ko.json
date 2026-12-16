@@ -1537,11 +1537,25 @@
         "uploadFailed": "업로드에 실패했습니다.",
         "fileTooLarge": "파일이 {size}MB입니다 — 제한은 16MB입니다.",
         "defaultOptionTitle": "옵션",
-        "optionN": "옵션 {n}"
+        "optionN": "옵션 {n}",
+        "webhookUrl": "웹훅 URL (https)",
+        "webhookBody": "JSON 본문 (선택)",
+        "webhookBodyHelp": "비워 두면 플로우, 연락처, 저장된 모든 답변을 보냅니다. 저장된 답변 삽입:",
+        "contactName": "이름",
+        "contactEmail": "이메일",
+        "contactCompany": "회사",
+        "varValueHelp": "저장된 답변 삽입:",
+        "pipelineLabel": "파이프라인",
+        "pickPipeline": "파이프라인 선택",
+        "stageLabel": "단계",
+        "pickStage": "단계 선택",
+        "dealTitle": "거래 제목",
+        "dealValue": "거래 금액 (선택)"
       },
       "categories": {
         "messaging": "메시징",
         "logic": "로직 & 데이터",
+        "actions": "작업",
         "flow": "플로우 제어"
       },
       "nodes": {
@@ -1577,6 +1591,18 @@
           "label": "연락처 태그 지정",
           "blurb": "연락처 태그를 추가하거나 제거합니다"
         },
+        "update_contact": {
+          "label": "연락처 업데이트",
+          "blurb": "답변을 연락처 필드에 저장합니다"
+        },
+        "create_deal": {
+          "label": "거래 생성",
+          "blurb": "파이프라인 단계에 거래를 엽니다"
+        },
+        "send_webhook": {
+          "label": "웹훅 보내기",
+          "blurb": "실행 데이터를 다른 앱으로 보냅니다"
+        },
         "handoff": {
           "label": "상담원에게 인계",
           "blurb": "대화를 사람에게 넘깁니다"
@@ -1585,7 +1611,26 @@
           "label": "종료",
           "blurb": "플로우를 종료합니다"
         }
-      }
+      },
+      "addNextStep": "다음 단계 추가",
+      "triggerCardTitle": "이 플로우가 시작되는 때",
+      "triggerCardHelp": "이 플로우를 시작하는 조건을 선택하세요.",
+      "triggerCardKeyword": "고객 메시지에 포함된 단어:",
+      "triggerCardNoKeywords": "클릭하여 키워드 추가",
+      "cardEmptyMessage": "클릭하여 메시지 작성",
+      "cardEmptyQuestion": "클릭하여 질문 작성",
+      "cardSavesAs": "답변 저장 이름",
+      "cardNoFile": "아직 파일 없음",
+      "cardEnd": "대화가 여기서 끝납니다.",
+      "cardClickToSetUp": "클릭하여 설정",
+      "cardHasIssues": "확인 필요",
+      "branchYes": "예",
+      "branchNo": "아니요",
+      "canvasEmpty": "모든 플로우는 시작 조건에서 출발합니다.",
+      "canvasStartHere": "여기서 시작",
+      "tidyUp": "정리",
+      "paletteHelp": "블록을 캔버스로 끌어오거나, 클릭하면 선택한 단계 뒤에 추가됩니다.",
+      "done": "완료"
     },
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
@@ -1624,7 +1669,8 @@
       "modeAdd": "추가",
       "modeRemove": "제거",
       "tagPicked": "{tag} 태그 {mode}…",
-      "tagNone": "태그 {mode} (선택된 태그 없음)"
+      "tagNone": "태그 {mode} (선택된 태그 없음)",
+      "customField": "사용자 지정 필드"
     },
     "header": {
       "backToFlows": "플로우로 돌아가기",
@@ -2741,7 +2787,16 @@
       "setTagNeedsTag": "연락처 태그 지정에는 적용할 태그가 필요합니다.",
       "setTagNeedsNext": "연락처 태그 지정 노드는 다음 노드를 가리켜야 합니다.",
       "setTagMissingNext": "연락처 태그 지정 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
-      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\"."
+      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\".",
+      "updateContactNeedsField": "연락처 업데이트에는 필드가 필요합니다.",
+      "updateContactNeedsValue": "연락처 업데이트에는 값이 필요합니다.",
+      "createDealNeedsPipeline": "거래 생성에는 파이프라인이 필요합니다.",
+      "createDealNeedsStage": "거래 생성에는 단계가 필요합니다.",
+      "createDealNeedsTitle": "거래 생성에는 제목이 필요합니다.",
+      "webhookNeedsUrl": "웹훅 보내기에는 URL이 필요합니다.",
+      "webhookNeedsHttps": "웹훅 URL은 https://로 시작해야 합니다.",
+      "stepNeedsNext": "이 단계는 다음 노드를 가리켜야 합니다.",
+      "stepMissingNext": "이 단계가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다."
     },
     "automations": {
       "needsStep": "활성 자동화에는 단계가 하나 이상 필요합니다",

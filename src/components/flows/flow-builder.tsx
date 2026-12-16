@@ -261,7 +261,7 @@ function KeywordsInput({
 // Trigger panel
 // ============================================================
 
-function TriggerPanel({
+export function TriggerPanel({
   state,
   setState,
   triggerIssues,
@@ -589,6 +589,9 @@ function AddNodeButton({ onAdd, t }: { onAdd: (type: NodeType) => void; t: Retur
     'collect_input',
     'condition',
     'set_tag',
+    'update_contact',
+    'create_deal',
+    'send_webhook',
     'handoff',
     'end',
   ];
