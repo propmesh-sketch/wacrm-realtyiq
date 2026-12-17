@@ -233,7 +233,8 @@ export type FlowNodeType = FlowNodeConfig["node_type"];
 export interface KeywordTriggerConfig {
   /** One or more keywords. Match is case-insensitive by default. */
   keywords: string[];
-  match_type?: "exact" | "contains";
+  /** contains (default) · word = whole word · exact = whole message · starts_with */
+  match_type?: "exact" | "contains" | "word" | "starts_with";
   case_sensitive?: boolean;
 }
 

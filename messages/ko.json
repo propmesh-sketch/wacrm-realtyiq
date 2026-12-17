@@ -1630,7 +1630,50 @@
       "canvasStartHere": "여기서 시작",
       "tidyUp": "정리",
       "paletteHelp": "블록을 캔버스로 끌어오거나, 클릭하면 선택한 단계 뒤에 추가됩니다.",
-      "done": "완료"
+      "done": "완료",
+      "matchLabel": "키워드를 어떻게 일치시킬까요?",
+      "matchContains": "메시지에 키워드가 포함됨",
+      "matchWord": "메시지에 키워드가 완전한 단어로 있음",
+      "matchExact": "메시지가 키워드와 정확히 일치",
+      "matchStartsWith": "메시지가 키워드로 시작함",
+      "editTrigger": "트리거 편집",
+      "triggerCardKeywordExact": "고객 메시지가 정확히 다음과 같을 때:",
+      "triggerCardKeywordWord": "고객 메시지에 다음 단어가 있을 때:",
+      "triggerCardKeywordStarts": "고객 메시지가 다음으로 시작할 때:",
+      "test": {
+        "title": "이 플로우 테스트",
+        "help": "고객처럼 채팅해 보세요. 저장하지 않은 변경 사항을 사용합니다. 아무것도 전송되지 않고 데이터도 바뀌지 않습니다.",
+        "restart": "다시 시작",
+        "send": "보내기",
+        "typeMessage": "메시지를 입력하세요…",
+        "tapOrType": "위의 옵션을 누르거나 입력하세요…",
+        "emptyMessage": "(빈 메시지)",
+        "untitledOption": "(제목 없는 옵션)",
+        "listButton": "옵션 보기",
+        "media": {
+          "image": "이미지",
+          "video": "동영상",
+          "document": "문서"
+        },
+        "notes": {
+          "type_to_start": "시작하려면 메시지를 입력하세요. 예: 키워드 중 하나.",
+          "no_trigger": "이 메시지는 트리거와 일치하지 않아 플로우가 시작되지 않습니다.",
+          "started": "플로우 시작됨",
+          "tag": "{detail, select, remove {태그 제거됨} other {태그 추가됨}} (테스트 전용)",
+          "update_contact": "연락처가 업데이트됩니다: {detail}",
+          "create_deal": "거래가 생성됩니다: {detail}",
+          "send_webhook": "웹훅이 {detail}(으)로 전송됩니다",
+          "http_fetch": "{detail}(으)로 웹 요청이 전송됩니다",
+          "handoff": "팀원에게 넘겨졌습니다. 플로우가 끝납니다.",
+          "end": "플로우 종료",
+          "no_next": "다음에 연결된 단계가 없어 여기서 멈춥니다.",
+          "missing_step": "다음 단계가 없어 여기서 멈춥니다.",
+          "tap_option": "고객이 버튼을 누르지 않고 입력했습니다. 실제 채팅에서는 플로우의 대체 동작이 적용됩니다.",
+          "loop": "중지됨: 이 단계들이 끝없이 반복됩니다.",
+          "condition": "조건 결과: {detail, select, yes {예} other {아니요}}"
+        }
+      },
+      "testFlow": "테스트"
     },
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
@@ -2645,6 +2688,40 @@
       "askEmail": "감사합니다, {name}님! 업무용 이메일 주소를 알려주세요.",
       "askCompany": "거의 끝났습니다 — 회사 이름이 무엇인가요?",
       "handoffNote": "신규 리드 — 이름={name}, 이메일={email}, 회사={company}."
+    },
+    "re_enquiry": {
+      "name": "Property enquiry",
+      "description": "Answers price, brochure and site-visit requests, collects the details, then hands over to your team.",
+      "keywords": "price, brochure, site visit, details, project",
+      "text": "Hi! 👋 Thanks for your interest. How can we help you today?",
+      "footer": "Reply by tapping a button",
+      "priceButton": "Price list",
+      "brochureButton": "Brochure",
+      "visitButton": "Book site visit",
+      "askBhk": "Which flat size are you looking for? (for example 2 BHK or 3 BHK)",
+      "askBudget": "What is your budget? (for example 80 lakh or 1.2 crore)",
+      "priceThanks": "Thank you! Our advisor will share the latest price list for {bhk} within your budget shortly.",
+      "askProject": "Which project's brochure would you like?",
+      "brochureThanks": "Thanks! We'll send the brochure here in a moment.",
+      "askVisitTime": "Which day and time suits you for a site visit? (for example Saturday 11 AM)",
+      "visitThanks": "Great, we've noted your request. Our advisor will confirm the site visit shortly.",
+      "priceNote": "Wants the price list",
+      "brochureNote": "Wants a brochure",
+      "visitNote": "Wants a site visit"
+    },
+    "re_qualifier": {
+      "name": "New buyer qualifier",
+      "description": "Greets every new contact, asks name, area, budget and buying timeline, saves the name, then hands over.",
+      "intro": "Hi! 👋 Welcome. Let us find the right home for you in a few quick questions.",
+      "askName": "May I know your name?",
+      "askArea": "Which area or locality do you prefer?",
+      "askBudget": "What is your budget range?",
+      "askTimeline": "When are you planning to buy?",
+      "nowButton": "Ready to move now",
+      "soonButton": "Within 6 months",
+      "exploringButton": "Just exploring",
+      "thanks": "Thank you! Our advisor will reach out with the best options shortly.",
+      "handoffNote": "New buyer: check area, budget and timeline in the chat"
     }
   },
   "LibErrors": {

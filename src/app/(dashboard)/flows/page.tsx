@@ -15,6 +15,7 @@ import {
   Archive,
   HelpCircle,
   UserPlus,
+  Building2,
   FileText,
 } from "lucide-react";
 
@@ -71,12 +72,13 @@ interface TemplateSummary {
   slug: string;
   name: string;
   description: string;
-  icon: "MessageSquare" | "HelpCircle" | "UserPlus";
+  icon: "MessageSquare" | "HelpCircle" | "UserPlus" | "Building2";
   trigger_type: string;
   node_count: number;
 }
 
 const TEMPLATE_ICONS = {
+  Building2,
   MessageSquare,
   HelpCircle,
   UserPlus,

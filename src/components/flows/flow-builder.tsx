@@ -273,9 +273,9 @@ export function TriggerPanel({
   t: ReturnType<typeof useTranslations>;
 }) {
   return (
-    <section className="border-border bg-card rounded-lg border p-4">
+    <section className="border-border bg-card @container rounded-lg border p-4">
       <h2 className="text-foreground mb-3 text-sm font-semibold">{t('triggerTitle')}</h2>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
         <div>
           <label className="text-muted-foreground mb-1 block text-xs">
             {t('whenLabel')}
@@ -326,6 +326,28 @@ export function TriggerPanel({
               }
               t={t}
             />
+            <label className="text-muted-foreground mt-3 mb-1 block text-xs">
+              {t('matchLabel')}
+            </label>
+            <Select
+              value={(state.trigger_config.match_type as string) ?? 'contains'}
+              onValueChange={(v) =>
+                setState((s) => ({
+                  ...s,
+                  trigger_config: { ...s.trigger_config, match_type: v },
+                }))
+              }
+            >
+              <SelectTrigger className="bg-muted">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="contains">{t('matchContains')}</SelectItem>
+                <SelectItem value="word">{t('matchWord')}</SelectItem>
+                <SelectItem value="exact">{t('matchExact')}</SelectItem>
+                <SelectItem value="starts_with">{t('matchStartsWith')}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         )}
       </div>
