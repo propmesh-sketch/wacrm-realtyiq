@@ -43,6 +43,9 @@ import { decideFallback, resolveFallbackPolicy } from "./fallback";
 import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
 import { insertDeal, postWebhook, writeContactField } from "@/lib/automations/crm-actions";
+import { evaluateConditionPredicate, matchesKeywordTrigger } from "./match";
+
+export { evaluateConditionPredicate, matchesKeywordTrigger };
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
 import {
   type CollectInputNodeConfig,
@@ -94,28 +97,6 @@ export function matchReplyId(
     return null;
   }
   return null;
-}
-
-/**
- * Case-insensitive contains/exact match against a list of keywords.
- * Used by the trigger evaluator. Stable enough that the v3 builder
- * UI can preview matches by passing canned strings.
- */
-export function matchesKeywordTrigger(
-  text: string,
-  cfg: KeywordTriggerConfig,
-): boolean {
-  if (!text || !cfg.keywords?.length) return false;
-  const matchType = cfg.match_type ?? "contains";
-  const haystack = cfg.case_sensitive ? text : text.toLowerCase();
-  for (const raw of cfg.keywords) {
-    if (!raw) continue;
-    const needle = cfg.case_sensitive ? raw : raw.toLowerCase();
-    if (matchType === "exact" ? haystack === needle : haystack.includes(needle)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 /**
@@ -186,36 +167,6 @@ export function isSuspending(node_type: string): boolean {
 /** Nodes that end the run. */
 export function isTerminal(node_type: string): boolean {
   return node_type === "handoff" || node_type === "end";
-}
-
-/**
- * Evaluate a `condition` node's predicate against the current run
- * state. Exported pure for unit testing — the engine wraps it with a
- * DB lookup for `tag` / `contact_field` subjects.
- */
-export function evaluateConditionPredicate(args: {
-  operator: ConditionNodeConfig["operator"];
-  /**
-   * Resolved value of the subject. `undefined` means the subject is
-   * absent (no var with that key / no such tag / contact field is
-   * null). Pure function: caller does the DB lookup.
-   */
-  subjectValue: string | undefined;
-  /** The configured comparison value, when applicable. */
-  configValue: string | undefined;
-}): boolean {
-  switch (args.operator) {
-    case "present":
-      return args.subjectValue !== undefined && args.subjectValue !== "";
-    case "absent":
-      return args.subjectValue === undefined || args.subjectValue === "";
-    case "equals":
-      if (args.subjectValue === undefined) return false;
-      return args.subjectValue === (args.configValue ?? "");
-    case "contains":
-      if (args.subjectValue === undefined) return false;
-      return args.subjectValue.includes(args.configValue ?? "");
-  }
 }
 
 // ============================================================

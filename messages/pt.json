@@ -1630,7 +1630,50 @@
       "canvasStartHere": "Começar aqui",
       "tidyUp": "Organizar",
       "paletteHelp": "Arraste um bloco para a tela, ou clique para adicioná-lo após o passo selecionado.",
-      "done": "Concluído"
+      "done": "Concluído",
+      "matchLabel": "Como a palavra-chave deve corresponder?",
+      "matchContains": "A mensagem contém a palavra-chave",
+      "matchWord": "A mensagem tem a palavra-chave como palavra inteira",
+      "matchExact": "A mensagem é exatamente a palavra-chave",
+      "matchStartsWith": "A mensagem começa com a palavra-chave",
+      "editTrigger": "Editar gatilho",
+      "triggerCardKeywordExact": "A mensagem do cliente é exatamente:",
+      "triggerCardKeywordWord": "A mensagem do cliente tem a palavra:",
+      "triggerCardKeywordStarts": "A mensagem do cliente começa com:",
+      "test": {
+        "title": "Testar este fluxo",
+        "help": "Converse como um cliente. Usa suas alterações não salvas. Nada é enviado e nenhum dado muda.",
+        "restart": "Reiniciar",
+        "send": "Enviar",
+        "typeMessage": "Digite uma mensagem…",
+        "tapOrType": "Toque numa opção ou digite…",
+        "emptyMessage": "(mensagem vazia)",
+        "untitledOption": "(opção sem título)",
+        "listButton": "Ver opções",
+        "media": {
+          "image": "Imagem",
+          "video": "Vídeo",
+          "document": "Documento"
+        },
+        "notes": {
+          "type_to_start": "Digite uma mensagem para começar, ex. uma das suas palavras-chave.",
+          "no_trigger": "Esta mensagem não corresponde ao gatilho, então o fluxo não começaria.",
+          "started": "Fluxo iniciado",
+          "tag": "{detail, select, remove {Etiqueta removida} other {Etiqueta adicionada}} (só teste)",
+          "update_contact": "O contato seria atualizado: {detail}",
+          "create_deal": "Um negócio seria criado: {detail}",
+          "send_webhook": "Um webhook seria enviado para {detail}",
+          "http_fetch": "Uma requisição web seria feita para {detail}",
+          "handoff": "Transferido para um membro da equipe. O fluxo termina.",
+          "end": "Fluxo encerrado",
+          "no_next": "Nada está conectado a seguir, então o fluxo para aqui.",
+          "missing_step": "O próximo passo não existe, então o fluxo para aqui.",
+          "tap_option": "O cliente digitou em vez de tocar num botão. Num chat real, vale a alternativa do fluxo.",
+          "loop": "Parado: estes passos se repetem sem fim.",
+          "condition": "Se / senão foi para: {detail, select, yes {Sim} other {Não}}"
+        }
+      },
+      "testFlow": "Testar"
     },
     "validation": {
       "noIssues": "Nenhum problema. Pronto para ativar.",
@@ -2645,6 +2688,40 @@
       "askEmail": "Obrigado, {name}! Qual é o seu e-mail profissional?",
       "askCompany": "Quase lá — qual é o nome da sua empresa?",
       "handoffNote": "Novo lead — nome={name}, e-mail={email}, empresa={company}."
+    },
+    "re_enquiry": {
+      "name": "Property enquiry",
+      "description": "Answers price, brochure and site-visit requests, collects the details, then hands over to your team.",
+      "keywords": "price, brochure, site visit, details, project",
+      "text": "Hi! 👋 Thanks for your interest. How can we help you today?",
+      "footer": "Reply by tapping a button",
+      "priceButton": "Price list",
+      "brochureButton": "Brochure",
+      "visitButton": "Book site visit",
+      "askBhk": "Which flat size are you looking for? (for example 2 BHK or 3 BHK)",
+      "askBudget": "What is your budget? (for example 80 lakh or 1.2 crore)",
+      "priceThanks": "Thank you! Our advisor will share the latest price list for {bhk} within your budget shortly.",
+      "askProject": "Which project's brochure would you like?",
+      "brochureThanks": "Thanks! We'll send the brochure here in a moment.",
+      "askVisitTime": "Which day and time suits you for a site visit? (for example Saturday 11 AM)",
+      "visitThanks": "Great, we've noted your request. Our advisor will confirm the site visit shortly.",
+      "priceNote": "Wants the price list",
+      "brochureNote": "Wants a brochure",
+      "visitNote": "Wants a site visit"
+    },
+    "re_qualifier": {
+      "name": "New buyer qualifier",
+      "description": "Greets every new contact, asks name, area, budget and buying timeline, saves the name, then hands over.",
+      "intro": "Hi! 👋 Welcome. Let us find the right home for you in a few quick questions.",
+      "askName": "May I know your name?",
+      "askArea": "Which area or locality do you prefer?",
+      "askBudget": "What is your budget range?",
+      "askTimeline": "When are you planning to buy?",
+      "nowButton": "Ready to move now",
+      "soonButton": "Within 6 months",
+      "exploringButton": "Just exploring",
+      "thanks": "Thank you! Our advisor will reach out with the best options shortly.",
+      "handoffNote": "New buyer: check area, budget and timeline in the chat"
     }
   },
   "LibErrors": {

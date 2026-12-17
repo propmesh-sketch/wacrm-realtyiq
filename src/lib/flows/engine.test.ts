@@ -212,6 +212,22 @@ describe("matchesKeywordTrigger", () => {
     expect(matchesKeywordTrigger("help me", cfg)).toBe(false);
   });
 
+  it("match_type='word' needs the keyword as a whole word", () => {
+    const cfg = { keywords: ["2 bhk"], match_type: "word" as const };
+    expect(matchesKeywordTrigger("Price of 2 BHK?", cfg)).toBe(true);
+    expect(matchesKeywordTrigger("12 bhks", cfg)).toBe(false);
+  });
+
+  it("match_type='starts_with' checks the start, ignoring outer spaces", () => {
+    const cfg = { keywords: ["price"], match_type: "starts_with" as const };
+    expect(matchesKeywordTrigger("  Price list please", cfg)).toBe(true);
+    expect(matchesKeywordTrigger("what is the price", cfg)).toBe(false);
+  });
+
+  it("match_type='exact' ignores surrounding spaces", () => {
+    expect(matchesKeywordTrigger(" hi ", { keywords: ["hi"], match_type: "exact" })).toBe(true);
+  });
+
   it("case_sensitive=true preserves case", () => {
     const cfg = {
       keywords: ["Support"],

@@ -42,7 +42,7 @@ import {
   type OnNodeDrag,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Paperclip, Plus, Trash2, Wand2 } from 'lucide-react';
+import { Paperclip, Pencil, Play, Plus, Trash2, Wand2 } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
@@ -82,6 +82,7 @@ import {
 import { useFlowEditor } from './flow-editor-state';
 import { NodeConfigForm } from './forms/node-config-form';
 import { TriggerPanel } from './flow-builder';
+import { TestPhone } from './test-phone';
 
 // React-Flow node `data` payload — the bits our custom renderer needs.
 interface NodeData extends Record<string, unknown> {
@@ -249,6 +250,19 @@ function Placeholder({ children }: { children: React.ReactNode }) {
   return <div className="text-muted-foreground mt-2.5 text-[12px] italic">{children}</div>;
 }
 
+// Clicks bubble to the card, which opens the trigger sheet; the button just makes that discoverable.
+function EditTriggerButton({ t }: { t: ReturnType<typeof useTranslations> }) {
+  return (
+    <button
+      type="button"
+      className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 px-2.5 py-1 text-[12px] font-medium text-emerald-300 hover:bg-emerald-500/10"
+    >
+      <Pencil className="size-3.5" />
+      {t('editTrigger')}
+    </button>
+  );
+}
+
 function TriggerSummary({ t }: { t: ReturnType<typeof useTranslations> }) {
   const { state } = useFlowEditor();
   if (state.trigger_type === 'keyword') {
@@ -257,7 +271,13 @@ function TriggerSummary({ t }: { t: ReturnType<typeof useTranslations> }) {
       : [];
     return (
       <>
-        <div className="text-muted-foreground mt-2 text-[12px]">{t('triggerCardKeyword')}</div>
+        <div className="text-muted-foreground mt-2 text-[12px]">
+          {t(
+            ({ exact: 'triggerCardKeywordExact', word: 'triggerCardKeywordWord', starts_with: 'triggerCardKeywordStarts' } as Record<string, string>)[
+              state.trigger_config.match_type as string
+            ] ?? 'triggerCardKeyword',
+          )}
+        </div>
         {keywords.length > 0 ? (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {keywords.map((k) => (
@@ -269,13 +289,17 @@ function TriggerSummary({ t }: { t: ReturnType<typeof useTranslations> }) {
         ) : (
           <Placeholder>{t('triggerCardNoKeywords')}</Placeholder>
         )}
+        <EditTriggerButton t={t} />
       </>
     );
   }
   return (
-    <div className="text-foreground mt-2 text-[12.5px]">
-      {state.trigger_type === 'first_inbound_message' ? t('triggerFirstInboundTitle') : t('triggerManualTitle')}
-    </div>
+    <>
+      <div className="text-foreground mt-2 text-[12.5px]">
+        {state.trigger_type === 'first_inbound_message' ? t('triggerFirstInboundTitle') : t('triggerManualTitle')}
+      </div>
+      <EditTriggerButton t={t} />
+    </>
   );
 }
 
@@ -748,6 +772,8 @@ function FlowCanvasInner() {
   }, [reactFlow]);
 
   // Re-run the automatic layout over the whole flow.
+  const [testing, setTesting] = useState(false);
+
   const tidyUp = useCallback(() => {
     updateNodePositions(Object.fromEntries([...layout(builderNodes)]));
     // Positions changed under React-Flow; refit once they've rendered.
@@ -802,10 +828,14 @@ function FlowCanvasInner() {
                 className="!border-border !bg-card [&_button]:!border-border [&_button]:!bg-card [&_button:hover]:!bg-muted [&_button_svg]:!fill-foreground !overflow-hidden !rounded-xl !border !shadow-[0_6px_20px_-8px_rgba(0,0,0,0.5)]"
                 showInteractive={false}
               />
-              <Panel position="top-right" className="!top-3 !right-3">
+              <Panel position="top-right" className="!top-3 !right-3 flex gap-2">
                 <Button variant="outline" size="sm" onClick={tidyUp} className="bg-card">
                   <Wand2 className="h-3.5 w-3.5" />
                   {t('tidyUp')}
+                </Button>
+                <Button size="sm" onClick={() => setTesting(true)}>
+                  <Play className="h-3.5 w-3.5" />
+                  {t('testFlow')}
                 </Button>
               </Panel>
             </ReactFlow>
@@ -821,6 +851,7 @@ function FlowCanvasInner() {
         onDelete={() => selectedNodeKey && remove(selectedNodeKey)}
         t={t}
       />
+      {testing && <TestPhone onClose={() => setTesting(false)} />}
     </CanvasActionsContext.Provider>
   );
 }

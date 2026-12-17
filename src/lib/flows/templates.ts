@@ -39,6 +39,7 @@ export type FlowTemplateNodeType =
   | "collect_input"
   | "condition"
   | "set_tag"
+  | "update_contact"
   | "handoff"
   | "end";
 
@@ -61,7 +62,7 @@ export interface FlowTemplate {
   name: string;
   description: string;
   /** Used by the gallery to surface a relevant icon. lucide-react name. */
-  icon: "MessageSquare" | "HelpCircle" | "UserPlus";
+  icon: "MessageSquare" | "HelpCircle" | "UserPlus" | "Building2";
   trigger_type: "keyword" | "first_inbound_message" | "manual";
   trigger_config: KeywordTriggerConfig | Record<string, unknown>;
   entry_node_id: string;
@@ -298,6 +299,84 @@ const LEAD_CAPTURE: FlowTemplate = {
 };
 
 // ============================================================
+// 4. Property enquiry — real-estate price / brochure / site visit
+// ============================================================
+const RE_ENQUIRY: FlowTemplate = {
+  slug: "re_enquiry",
+  name: t("re_enquiry.name"),
+  description: t("re_enquiry.description"),
+  icon: "Building2",
+  trigger_type: "keyword",
+  trigger_config: { keywords: keywords("re_enquiry.keywords"), match_type: "contains" },
+  entry_node_id: "start",
+  nodes: [
+    { node_key: "start", node_type: "start", config: { next_node_key: "menu" } },
+    {
+      node_key: "menu",
+      node_type: "send_buttons",
+      config: {
+        text: t("re_enquiry.text"),
+        footer_text: t("re_enquiry.footer"),
+        buttons: [
+          { reply_id: "price", title: t("re_enquiry.priceButton"), next_node_key: "ask_bhk" },
+          { reply_id: "brochure", title: t("re_enquiry.brochureButton"), next_node_key: "ask_project" },
+          { reply_id: "visit", title: t("re_enquiry.visitButton"), next_node_key: "ask_visit_time" },
+        ],
+      } as SendButtonsNodeConfig,
+    },
+    { node_key: "ask_bhk", node_type: "collect_input", config: { prompt_text: t("re_enquiry.askBhk"), var_key: "bhk", next_node_key: "ask_budget" } },
+    { node_key: "ask_budget", node_type: "collect_input", config: { prompt_text: t("re_enquiry.askBudget"), var_key: "budget", next_node_key: "price_thanks" } },
+    {
+      node_key: "price_thanks",
+      node_type: "send_message",
+      config: { text: t("re_enquiry.priceThanks", { bhk: "{{vars.bhk}}" }), next_node_key: "price_handoff" },
+    },
+    { node_key: "price_handoff", node_type: "handoff", config: { note: t("re_enquiry.priceNote") } },
+    { node_key: "ask_project", node_type: "collect_input", config: { prompt_text: t("re_enquiry.askProject"), var_key: "project", next_node_key: "brochure_thanks" } },
+    { node_key: "brochure_thanks", node_type: "send_message", config: { text: t("re_enquiry.brochureThanks"), next_node_key: "brochure_handoff" } },
+    { node_key: "brochure_handoff", node_type: "handoff", config: { note: t("re_enquiry.brochureNote") } },
+    { node_key: "ask_visit_time", node_type: "collect_input", config: { prompt_text: t("re_enquiry.askVisitTime"), var_key: "visit_time", next_node_key: "visit_thanks" } },
+    { node_key: "visit_thanks", node_type: "send_message", config: { text: t("re_enquiry.visitThanks"), next_node_key: "visit_handoff" } },
+    { node_key: "visit_handoff", node_type: "handoff", config: { note: t("re_enquiry.visitNote") } },
+  ],
+};
+
+// ============================================================
+// 5. New buyer qualifier — first message from a new contact
+// ============================================================
+const RE_QUALIFIER: FlowTemplate = {
+  slug: "re_qualifier",
+  name: t("re_qualifier.name"),
+  description: t("re_qualifier.description"),
+  icon: "UserPlus",
+  trigger_type: "first_inbound_message",
+  trigger_config: {},
+  entry_node_id: "start",
+  nodes: [
+    { node_key: "start", node_type: "start", config: { next_node_key: "intro" } },
+    { node_key: "intro", node_type: "send_message", config: { text: t("re_qualifier.intro"), next_node_key: "ask_name" } },
+    { node_key: "ask_name", node_type: "collect_input", config: { prompt_text: t("re_qualifier.askName"), var_key: "name", next_node_key: "save_name" } },
+    { node_key: "save_name", node_type: "update_contact", config: { field: "name", value: "{{vars.name}}", next_node_key: "ask_area" } },
+    { node_key: "ask_area", node_type: "collect_input", config: { prompt_text: t("re_qualifier.askArea"), var_key: "area", next_node_key: "ask_budget" } },
+    { node_key: "ask_budget", node_type: "collect_input", config: { prompt_text: t("re_qualifier.askBudget"), var_key: "budget", next_node_key: "ask_timeline" } },
+    {
+      node_key: "ask_timeline",
+      node_type: "send_buttons",
+      config: {
+        text: t("re_qualifier.askTimeline"),
+        buttons: [
+          { reply_id: "now", title: t("re_qualifier.nowButton"), next_node_key: "thanks" },
+          { reply_id: "six_months", title: t("re_qualifier.soonButton"), next_node_key: "thanks" },
+          { reply_id: "exploring", title: t("re_qualifier.exploringButton"), next_node_key: "thanks" },
+        ],
+      } as SendButtonsNodeConfig,
+    },
+    { node_key: "thanks", node_type: "send_message", config: { text: t("re_qualifier.thanks"), next_node_key: "handoff" } },
+    { node_key: "handoff", node_type: "handoff", config: { note: t("re_qualifier.handoffNote") } },
+  ],
+};
+
+// ============================================================
 // Registry
 // ============================================================
 
@@ -305,6 +384,8 @@ const TEMPLATES: Record<string, FlowTemplate> = {
   welcome_menu: WELCOME_MENU,
   faq_bot: FAQ_BOT,
   lead_capture: LEAD_CAPTURE,
+  re_enquiry: RE_ENQUIRY,
+  re_qualifier: RE_QUALIFIER,
 };
 
 export function getFlowTemplate(slug: string): FlowTemplate | null {
