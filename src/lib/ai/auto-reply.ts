@@ -6,6 +6,7 @@ import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
+import { findUngroundedNumbers } from './grounding'
 import { latestUserMessage } from './query'
 import {
   engineSendText,
@@ -156,7 +157,23 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
-    if (handoff || !text) {
+    // A number the model wrote that isn't in the prompt, knowledge or
+    // conversation is likely invented (a price, RERA no., phone) — hand
+    // off rather than send it to the customer.
+    const ungrounded = text
+      ? findUngroundedNumbers(text, [
+          config.systemPrompt ?? '',
+          ...knowledge,
+          ...messages.map((m) => m.content),
+        ])
+      : []
+    if (ungrounded.length > 0) {
+      console.warn(
+        `[ai auto-reply] conversation ${conversationId}: reply had numbers not in the sources (${ungrounded.join(', ')}) — handing off.`,
+      )
+    }
+
+    if (handoff || !text || ungrounded.length > 0) {
       // The model can't (or shouldn't) answer — stop auto-replying on
       // this thread and hand it to a human. We (a) pause the bot here
       // (sticky until re-enabled), (b) route the conversation to the

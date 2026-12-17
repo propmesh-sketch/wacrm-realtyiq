@@ -326,6 +326,21 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(h.state.updatePayload).not.toHaveProperty('assigned_agent_id')
   })
 
+  it('hands off instead of sending a price that is not in the knowledge base', async () => {
+    h.retrieveKnowledge.mockResolvedValue(['2 BHK from Rs 45,00,000.'])
+    h.generateReply.mockResolvedValue({ text: 'The 2 BHK is Rs 52,00,000.', handoff: false })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+  })
+
+  it('sends a reply whose numbers are all in the knowledge base', async () => {
+    h.retrieveKnowledge.mockResolvedValue(['2 BHK from Rs 45,00,000.'])
+    h.generateReply.mockResolvedValue({ text: 'The 2 BHK starts at Rs 45 lakh (4500000).', handoff: false })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalled()
+  })
+
   it('routes to the configured handoff agent on handoff', async () => {
     h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
     h.generateReply.mockResolvedValue({ text: '', handoff: true })
